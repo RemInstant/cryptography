@@ -14,8 +14,8 @@ public final class ChainExecutionException extends Exception {
   public ChainExecutionException(ExecutionException ex) {
     super(
         switch (ex.getCause()) {
-          case ChainExecutionException _ -> PARENT_FAILURE;
-          case CancellationException _ -> CANCELLATION;
+          case ChainExecutionException ex2 -> PARENT_FAILURE;
+          case CancellationException ex2 -> CANCELLATION;
           case null -> UNKNOWN_FAILURE;
           default -> FAILURE_TEMPLATE.formatted(ex.getCause().toString());
         },

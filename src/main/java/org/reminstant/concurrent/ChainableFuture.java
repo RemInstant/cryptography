@@ -100,7 +100,7 @@ public class ChainableFuture<V> implements Future<V> {
   }
 
   public ChainableFuture<Void> thenStronglyRunAsync(ThrowingRunnable runnable) {
-    ThrowingFunction<V, Void> mapping = _ -> {
+    ThrowingFunction<V, Void> mapping = x -> {
       runnable.run();
       return null;
     };
@@ -108,7 +108,7 @@ public class ChainableFuture<V> implements Future<V> {
   }
 
   public ChainableFuture<Void> thenWeaklyRunAsync(ThrowingRunnable runnable) {
-    ThrowingFunction<V, Void> mapping = _ -> {
+    ThrowingFunction<V, Void> mapping = x -> {
       runnable.run();
       return null;
     };
@@ -132,12 +132,12 @@ public class ChainableFuture<V> implements Future<V> {
   }
 
   public <U> ChainableFuture<U> thenStronglySupplyAsync(ThrowingSupplier<U> supplier) {
-    ThrowingFunction<V, U> mapping = _ -> supplier.get();
+    ThrowingFunction<V, U> mapping = x -> supplier.get();
     return thenMapAsync(mapping, true, executor);
   }
 
   public <U> ChainableFuture<U> thenWeaklySupplyAsync(ThrowingSupplier<U> supplier) {
-    ThrowingFunction<V, U> mapping = _ -> supplier.get();
+    ThrowingFunction<V, U> mapping = x -> supplier.get();
     return thenMapAsync(mapping, false, executor);
   }
 
@@ -224,13 +224,13 @@ public class ChainableFuture<V> implements Future<V> {
   public void waitCompletion() throws InterruptedException {
     try {
       get();
-    } catch (ExecutionException _) { } // NOSONAR
+    } catch (ExecutionException ex) { } // NOSONAR
   }
 
   public void waitCompletion(long timeout, TimeUnit unit) throws InterruptedException, TimeoutException {
     try {
       get(timeout, unit);
-    }  catch (ExecutionException _) { } // NOSONAR
+    }  catch (ExecutionException ex) { } // NOSONAR
   }
 
   public boolean isStrong() {
@@ -245,9 +245,9 @@ public class ChainableFuture<V> implements Future<V> {
       for (ChainableFuture<V> future : futures) {
         try {
           future.get();
-        } catch (InterruptedException _) {
-          throw new InterruptedException();
-        } catch (Exception _) { } // NOSONAR
+        } catch (InterruptedException ex) {
+          throw ex;
+        } catch (Exception ex) { } // NOSONAR
       }
       return null;
     };

@@ -7,7 +7,7 @@ public class ConcurrentUtil {
   public static void sleepSafely(long millis) {
     try {
       Thread.sleep(millis);
-    } catch (InterruptedException _) {
+    } catch (InterruptedException ex) {
       Thread.currentThread().interrupt();
     }
   }
