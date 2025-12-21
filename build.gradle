@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.reminstant:concurrency:0.1'
+    implementation 'org.reminstant:common-utils:0.1'
 
     implementation 'ch.qos.logback:logback-classic:1.5.18'
 
