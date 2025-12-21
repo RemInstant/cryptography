@@ -9,6 +9,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.reminstant.crypto.SymmetricEncryptor;
 import org.reminstant.crypto.context.*;
 import org.reminstant.crypto.symmetric.provider.EncryptDataProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -22,6 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class AbstractContextTest {
+
+  private static final Logger log = LoggerFactory.getLogger(AbstractContextTest.class);
 
   protected static final String TEST_SOURCE_DIRECTORY = "src/test/resources/ContextTestData";
 
@@ -46,6 +50,16 @@ public abstract class AbstractContextTest {
     Path testSourcePath = Path.of(TEST_SOURCE_DIRECTORY);
     Path testPath = Path.of(getTestDirectory());
 
+    if (!Files.exists(testSourcePath)) {
+      Files.createDirectory(testSourcePath);
+    }
+
+    try (Stream<Path> paths = Files.list(testSourcePath)) {
+      if (paths.findAny().isEmpty()) {
+        log.warn("The test source directory is empty!");
+      }
+    }
+
     if (Files.exists(testPath)) {
       Files.walkFileTree(testPath, new FileDeleteVisitor());
     }
@@ -67,7 +81,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyProvider")
-  void testECBCycle(byte[] message, byte[] key) {
+  void testECBCycle(byte[] message, Object key) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
@@ -81,7 +95,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyIVProvider")
-  void testCBCCycle(byte[] message, byte[] key, byte[] initVector) {
+  void testCBCCycle(byte[] message, Object key, byte[] initVector) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextCBC(encryptor, Padding.ZEROS, initVector);
@@ -95,7 +109,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyIVProvider")
-  void testPCBCCycle(byte[] message, byte[] key, byte[] initVector) {
+  void testPCBCCycle(byte[] message, Object key, byte[] initVector) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextPCBC(encryptor, Padding.ZEROS, initVector);
@@ -109,7 +123,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyIVProvider")
-  void testCFBCycle(byte[] message, byte[] key, byte[] initVector) {
+  void testCFBCycle(byte[] message, Object key, byte[] initVector) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextCFB(encryptor, Padding.ZEROS, initVector);
@@ -123,7 +137,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyIVProvider")
-  void testOFBCycle(byte[] message, byte[] key, byte[] initVector) {
+  void testOFBCycle(byte[] message, Object key, byte[] initVector) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextOFB(encryptor, Padding.ZEROS, initVector);
@@ -137,7 +151,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyIVProvider")
-  void testCTRCycle(byte[] message, byte[] key, byte[] initVector) {
+  void testCTRCycle(byte[] message, Object key, byte[] initVector) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextCTR(encryptor, Padding.ZEROS, initVector);
@@ -151,7 +165,7 @@ public abstract class AbstractContextTest {
 
   @ParameterizedTest
   @MethodSource("messageKeyIVDeltaProvider")
-  void testRDCycle(byte[] message, byte[] key, byte[] initVector, BigInteger delta) {
+  void testRDCycle(byte[] message, Object key, byte[] initVector, BigInteger delta) {
     // EXECUTION
     var encryptor = getEncryptor(key);
     var context = new SymmetricContextRD(encryptor, Padding.ZEROS, initVector, delta);

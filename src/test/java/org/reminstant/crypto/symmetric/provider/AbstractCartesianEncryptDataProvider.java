@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 @SuppressWarnings("SequencedCollectionMethodCanBeUsed")
-public abstract class AbstractEncryptDataProvider implements EncryptDataProvider {
+public abstract class AbstractCartesianEncryptDataProvider implements EncryptDataProvider {
 
   @Override
   public Stream<Arguments> provideMessagesAndKeys() {
@@ -44,7 +44,7 @@ public abstract class AbstractEncryptDataProvider implements EncryptDataProvider
             .flatMap(iv -> Stream.of(Arguments.of(key, iv))));
   }
 
-  protected abstract Stream<byte[]> provideKeys();
+  protected abstract Stream<Object> provideKeys();
 
   protected abstract Stream<byte[]> provideIVs();
 

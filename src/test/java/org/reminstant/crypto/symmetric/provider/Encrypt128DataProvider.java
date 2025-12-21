@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
-public class Encrypt128DataProvider extends AbstractEncryptDataProvider {
+public class Encrypt128DataProvider extends AbstractCartesianEncryptDataProvider {
 
   private static final Logger log = LoggerFactory.getLogger(Encrypt128DataProvider.class);
   private final boolean include128keys;
@@ -35,7 +35,7 @@ public class Encrypt128DataProvider extends AbstractEncryptDataProvider {
   }
 
   @Override
-  protected Stream<byte[]> provideKeys() {
+  protected Stream<Object> provideKeys() {
     Stream.Builder<List<byte[]>> builder = Stream.builder();
 
     if (include128keys) {

@@ -3,10 +3,10 @@ package org.reminstant.crypto.symmetric.provider;
 import java.math.BigInteger;
 import java.util.stream.Stream;
 
-public class EncryptDESDataProvider extends AbstractEncryptDataProvider {
+public class EncryptDESDataProvider extends AbstractCartesianEncryptDataProvider {
 
   @Override
-  protected Stream<byte[]> provideKeys() {
+  protected Stream<Object> provideKeys() {
     return Stream.of(
         new byte[] { (byte) 0x4B, (byte) 0x05, (byte) 0xCA, (byte) 0xFD, (byte) 0x93, (byte) 0xE3, (byte) 0x15 },
         new byte[] { (byte) 0x91, (byte) 0xFF, (byte) 0xFD, (byte) 0x04, (byte) 0xDA, (byte) 0xC5, (byte) 0xE4 },
