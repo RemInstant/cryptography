@@ -1,15 +1,21 @@
 package org.reminstant.crypto.symmetric;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.reminstant.crypto.CryptoOperation;
 import org.reminstant.crypto.KeyScheduler;
-import org.reminstant.crypto.SymmetricCryptoSystem;
-import org.testng.Assert;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.Arrays;
+import java.util.stream.Stream;
 
-public class DESTest {
+import static org.assertj.core.api.Assertions.assertThat;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class DESTest {
 
   @Test
   void testScheduler() {
@@ -41,7 +47,8 @@ public class DESTest {
     byte[][] actualRoundKeys = scheduler.schedule(key);
 
     // ASSERTION
-    Assert.assertEquals(actualRoundKeys, expectedRoundKeys);
+    assertThat(actualRoundKeys)
+        .isDeepEqualTo(expectedRoundKeys);
   }
 
   @Test
@@ -62,64 +69,71 @@ public class DESTest {
     byte[] actualOutput = feistelFunction.apply(input, roundKey);
 
     // ASSERTION
-    Assert.assertEquals(actualOutput, expectedOutput);
+    assertThat(actualOutput)
+        .isEqualTo(expectedOutput);
   }
 
-  @Test(dataProvider = "ValidDataForDES")
+  @ParameterizedTest
+  @MethodSource("validDESDataProvider")
   void testDESEncryption(byte[] key, byte[] message, byte[] expectedCipher) {
     // SETUP
     byte[] originalMessage = Arrays.copyOf(message, message.length);
 
     // EXECUTION
-    SymmetricCryptoSystem des = new DES(key);
+    SymmetricEncryptor des = new DES(key);
     byte[] actualCipherText = des.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(message, originalMessage);
-    Assert.assertEquals(actualCipherText, expectedCipher);
+    assertThat(message)
+        .isEqualTo(originalMessage);
+    assertThat(actualCipherText)
+        .isEqualTo(expectedCipher);
   }
 
-  @Test(dataProvider = "ValidDataForDES")
+  @ParameterizedTest
+  @MethodSource("validDESDataProvider")
   void testDESDecryption(byte[] key, byte[] expectedMessage, byte[] cipher) {
     // SETUP
     byte[] originalCipher = Arrays.copyOf(cipher, cipher.length);
 
     // EXECUTION
-    SymmetricCryptoSystem des = new DES(key);
+    SymmetricEncryptor des = new DES(key);
     byte[] actualMessage = des.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(cipher, originalCipher);
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(cipher)
+        .isEqualTo(originalCipher);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
-  @Test(dataProvider = "ValidDataForDES")
-  void testDESCycle(byte[] key, byte[] message, byte[] cipher) {
+  @ParameterizedTest
+  @MethodSource("validDESDataProvider")
+  void testDESCycle(byte[] key, byte[] message) {
     // EXECUTION
-    SymmetricCryptoSystem des = new DES(key);
+    SymmetricEncryptor des = new DES(key);
     byte[] decryptedMessage = des.decrypt(des.encrypt(message));
 
     // ASSERTION
-    Assert.assertEquals(decryptedMessage, message);
+    assertThat(decryptedMessage)
+        .isEqualTo(message);
   }
 
-  @DataProvider(name = "ValidDataForDES")
-  Object[][] getValidData() {
-    return new byte[][][] {
-        {
-            { // KEY (64-bit version: 39C3BB89D5E167D3)
-              (byte) 0x39, (byte) 0x86, (byte) 0xEC, (byte) 0x4D, (byte) 0x5C, (byte) 0x19, (byte) 0xE9
+  private Stream<Arguments> validDESDataProvider() {
+    return Stream.of(
+        Arguments.of(
+            new byte[] { // KEY (64-bit version: 39C3BB89D5E167D3)
+                (byte) 0x39, (byte) 0x86, (byte) 0xEC, (byte) 0x4D, (byte) 0x5C, (byte) 0x19, (byte) 0xE9
             },
-            { // MESSAGE
+            new byte[] { // MESSAGE
                 (byte) 0xF5, (byte) 0x28, (byte) 0x64, (byte) 0xE1,
                 (byte) 0x90, (byte) 0xA3, (byte) 0x97, (byte) 0xD7,
             },
-            { // CIPHER
+            new byte[] { // CIPHER
                 (byte) 0x8B, (byte) 0x9E, (byte) 0x8E, (byte) 0xAB,
                 (byte) 0x37, (byte) 0x1E, (byte) 0x08, (byte) 0xA6,
             }
-        }
-    };
+        )
+    );
   }
-
 }

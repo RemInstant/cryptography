@@ -1,24 +1,24 @@
 package org.reminstant.crypto.context;
 
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.concurrent.ExecutorService;
 
 public class SymmetricContextECB extends AbstractSymmetricContext {
 
-  public SymmetricContextECB(SymmetricCryptoSystem cryptoSystem, Padding paddingMode) {
-    super(cryptoSystem, paddingMode);
+  public SymmetricContextECB(SymmetricEncryptor encryptor, Padding paddingMode) {
+    super(encryptor, paddingMode);
   }
 
-  public SymmetricContextECB(SymmetricCryptoSystem cryptoSystem, Padding paddingMode, ExecutorService executor) {
-    super(cryptoSystem, paddingMode, executor);
+  public SymmetricContextECB(SymmetricEncryptor encryptor, Padding paddingMode, ExecutorService executor) {
+    super(encryptor, paddingMode, executor);
   }
 
   @Override
   protected void encrypt(DataReader messageReader, DataWriter cipherWriter,
                          long blockCount, CryptoProgress<?> progress) {
     operateParallel(i -> {
-      cipherWriter.writeBlock(i, cryptoSystem.encrypt(messageReader.readBlock(i)));
+      cipherWriter.writeBlock(i, encryptor.encrypt(messageReader.readBlock(i)));
       incrementProgressIfPresent(progress);
     }, blockCount);
   }
@@ -27,7 +27,7 @@ public class SymmetricContextECB extends AbstractSymmetricContext {
   protected void decrypt(DataReader cipherReader, DataWriter messageWriter,
                          long blockCount, CryptoProgress<?> progress) {
     operateParallel(i -> {
-      messageWriter.writeBlock(i, cryptoSystem.decrypt(cipherReader.readBlock(i)));
+      messageWriter.writeBlock(i, encryptor.decrypt(cipherReader.readBlock(i)));
       incrementProgressIfPresent(progress);
     }, blockCount);
   }

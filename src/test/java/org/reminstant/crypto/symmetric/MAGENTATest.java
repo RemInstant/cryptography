@@ -1,13 +1,21 @@
 package org.reminstant.crypto.symmetric;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.reminstant.crypto.CryptoOperation;
 import org.reminstant.crypto.KeyScheduler;
-import org.reminstant.crypto.SymmetricCryptoSystem;
-import org.testng.Assert;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
+import org.reminstant.crypto.SymmetricEncryptor;
 
-public class MAGENTATest {
+import java.util.Arrays;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class MAGENTATest {
 
   @Test
   void testScheduler128() {
@@ -30,7 +38,8 @@ public class MAGENTATest {
     byte[][] actualRoundKeys = scheduler.schedule(key);
 
     // ASSERTION
-    Assert.assertEquals(actualRoundKeys, expectedRoundKeys);
+    assertThat(actualRoundKeys)
+        .isDeepEqualTo(expectedRoundKeys);
   }
 
   @Test
@@ -55,7 +64,8 @@ public class MAGENTATest {
     byte[][] actualRoundKeys = scheduler.schedule(key);
 
     // ASSERTION
-    Assert.assertEquals(actualRoundKeys, expectedRoundKeys);
+    assertThat(actualRoundKeys)
+        .isDeepEqualTo(expectedRoundKeys);
   }
 
   @Test
@@ -83,7 +93,8 @@ public class MAGENTATest {
     byte[][] actualRoundKeys = scheduler.schedule(key);
 
     // ASSERTION
-    Assert.assertEquals(actualRoundKeys, expectedRoundKeys);
+    assertThat(actualRoundKeys)
+        .isDeepEqualTo(expectedRoundKeys);
   }
 
   @Test
@@ -104,66 +115,75 @@ public class MAGENTATest {
     byte[] actualOutput = feistelFunction.apply(input, roundKey);
 
     // ASSERTION
-    Assert.assertEquals(actualOutput, expectedOutput);
+    assertThat(actualOutput)
+        .isEqualTo(expectedOutput);
   }
 
-//  @Test(dataProvider = "ValidDataForMAGENTA")
-//  void testDEALEncryption(byte[] key, byte[] message, byte[] expectedCipher) {
-//    // SETUP
-//    byte[] originalMessage = Arrays.copyOf(message, message.length);
-//
-//    // EXECUTION
-//    SymmetricCryptoSystem deal = new DEAL(key);
-//    byte[] actualCipherText = deal.encrypt(message);
-//
-//    // ASSERTION
-//    Assert.assertEquals(message, originalMessage);
-//    Assert.assertEquals(actualCipherText, expectedCipher);
-//  }
-//
-//  @Test(dataProvider = "ValidDataForMAGENTA")
-//  void testMAGENTADecryption(byte[] key, byte[] expectedMessage, byte[] cipher) {
-//    // SETUP
-//    byte[] originalCipher = Arrays.copyOf(cipher, cipher.length);
-//
-//    // EXECUTION
-//    SymmetricCryptoSystem deal = new DEAL(key);
-//    byte[] actualMessage = deal.decrypt(cipher);
-//
-//    // ASSERTION
-//    Assert.assertEquals(cipher, originalCipher);
-//    Assert.assertEquals(actualMessage, expectedMessage);
-//  }
+  @ParameterizedTest
+  @MethodSource("validMAGENTADataProvider")
+  void testDEALEncryption(byte[] key, byte[] message, byte[] expectedCipher) {
+    // SETUP
+    byte[] originalMessage = Arrays.copyOf(message, message.length);
 
-  @Test(dataProvider = "KeyDataBundle")
+    // EXECUTION
+    SymmetricEncryptor deal = new DEAL(key);
+    byte[] actualCipherText = deal.encrypt(message);
+
+    // ASSERTION
+    assertThat(message)
+        .isEqualTo(originalMessage);
+    assertThat(actualCipherText)
+        .isEqualTo(expectedCipher);
+  }
+
+  @ParameterizedTest
+  @MethodSource("validMAGENTADataProvider")
+  void testMAGENTADecryption(byte[] key, byte[] expectedMessage, byte[] cipher) {
+    // SETUP
+    byte[] originalCipher = Arrays.copyOf(cipher, cipher.length);
+
+    // EXECUTION
+    SymmetricEncryptor deal = new DEAL(key);
+    byte[] actualMessage = deal.decrypt(cipher);
+
+    // ASSERTION
+    assertThat(cipher)
+        .isEqualTo(originalCipher);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
+  }
+
+  @ParameterizedTest
+  @MethodSource("keyDataProvider")
   void testMAGENTACycle(byte[] key, byte[] message) {
     // EXECUTION
-    SymmetricCryptoSystem magenta = new MAGENTA(key);
+    SymmetricEncryptor magenta = new MAGENTA(key);
     byte[] decryptedMessage = magenta.decrypt(magenta.encrypt(message));
 
     // ASSERTION
-    Assert.assertEquals(decryptedMessage, message);
+    assertThat(decryptedMessage)
+        .isEqualTo(message);
   }
 
-  @DataProvider(name = "KeyDataBundle")
-  Object[][] getKeyDataBundle() {
-    return new byte[][][] {
-        {
-            { // KEY
+
+  private Stream<Arguments> keyDataProvider() {
+    return Stream.of(
+        Arguments.of(
+            new byte[] { // KEY
                 (byte) 0xA4, (byte) 0x78, (byte) 0x74, (byte) 0x86,
                 (byte) 0xEF, (byte) 0xED, (byte) 0x04, (byte) 0x96,
                 (byte) 0x28, (byte) 0x63, (byte) 0xAF, (byte) 0xD5,
                 (byte) 0x5A, (byte) 0x37, (byte) 0xFB, (byte) 0xC4,
             },
-            { // MESSAGE
+            new byte[] { // MESSAGE
                 (byte) 0x5E, (byte) 0xB6, (byte) 0x0C, (byte) 0x37,
                 (byte) 0xE3, (byte) 0xC4, (byte) 0xF2, (byte) 0x30,
                 (byte) 0xDC, (byte) 0xA8, (byte) 0x2E, (byte) 0x77,
                 (byte) 0xBF, (byte) 0x73, (byte) 0xA5, (byte) 0x5C,
             }
-        },
-        {
-            { // KEY
+        ),
+        Arguments.of(
+            new byte[] { // KEY
                 (byte) 0xA4, (byte) 0x78, (byte) 0x74, (byte) 0x86,
                 (byte) 0xEF, (byte) 0xED, (byte) 0x04, (byte) 0x96,
                 (byte) 0x28, (byte) 0x63, (byte) 0xAF, (byte) 0xD5,
@@ -171,15 +191,15 @@ public class MAGENTATest {
                 (byte) 0xCB, (byte) 0x5D, (byte) 0x57, (byte) 0x21,
                 (byte) 0x8C, (byte) 0x28, (byte) 0x78, (byte) 0xFE,
             },
-            { // MESSAGE
+            new byte[] { // MESSAGE
                 (byte) 0x5E, (byte) 0xB6, (byte) 0x0C, (byte) 0x37,
                 (byte) 0xE3, (byte) 0xC4, (byte) 0xF2, (byte) 0x30,
                 (byte) 0xDC, (byte) 0xA8, (byte) 0x2E, (byte) 0x77,
                 (byte) 0xBF, (byte) 0x73, (byte) 0xA5, (byte) 0x5C,
             }
-        },
-        {
-            { // KEY
+        ),
+        Arguments.of(
+            new byte[] { // KEY
                 (byte) 0xA4, (byte) 0x78, (byte) 0x74, (byte) 0x86,
                 (byte) 0xEF, (byte) 0xED, (byte) 0x04, (byte) 0x96,
                 (byte) 0x28, (byte) 0x63, (byte) 0xAF, (byte) 0xD5,
@@ -189,40 +209,38 @@ public class MAGENTATest {
                 (byte) 0xD6, (byte) 0x32, (byte) 0x0E, (byte) 0x73,
                 (byte) 0xEC, (byte) 0x52, (byte) 0x31, (byte) 0x78,
             },
-            { // MESSAGE
+            new byte[] { // MESSAGE
                 (byte) 0x5E, (byte) 0xB6, (byte) 0x0C, (byte) 0x37,
                 (byte) 0xE3, (byte) 0xC4, (byte) 0xF2, (byte) 0x30,
                 (byte) 0xDC, (byte) 0xA8, (byte) 0x2E, (byte) 0x77,
                 (byte) 0xBF, (byte) 0x73, (byte) 0xA5, (byte) 0x5C,
             }
-        }
-    };
+        )
+    );
   }
 
-//  @DataProvider(name = "ValidDataForMAGENTA")
-//  Object[][] getValidData() {
-//    return new byte[][][] {
-//        {
-//            { // KEY
-//                (byte) 0xA4, (byte) 0x78, (byte) 0x74, (byte) 0x86,
-//                (byte) 0xEF, (byte) 0xED, (byte) 0x04, (byte) 0x96,
-//                (byte) 0x28, (byte) 0x63, (byte) 0xAF, (byte) 0xD5,
-//                (byte) 0x5A, (byte) 0x37, (byte) 0xFB, (byte) 0xC4,
-//            },
-//            { // MESSAGE
-//                (byte) 0x5E, (byte) 0xB6, (byte) 0x0C, (byte) 0x37,
-//                (byte) 0xE3, (byte) 0xC4, (byte) 0xF2, (byte) 0x30,
-//                (byte) 0xDC, (byte) 0xA8, (byte) 0x2E, (byte) 0x77,
-//                (byte) 0xBF, (byte) 0x73, (byte) 0xA5, (byte) 0x5C,
-//            },
-//            { // CIPHER
-//                (byte) 0x0B, (byte) 0x71, (byte) 0x5A, (byte) 0x26,
-//                (byte) 0x2C, (byte) 0xB3, (byte) 0x5A, (byte) 0x6F,
-//                (byte) 0xB4, (byte) 0x45, (byte) 0x2F, (byte) 0x04,
-//                (byte) 0x7B, (byte) 0x23, (byte) 0xC3, (byte) 0x0C,
-//            }
-//        }
-//    };
-//  }
-
+  private Stream<Arguments> validMAGENTADataProvider() {
+    return Stream.of(
+        Arguments.of(
+            new byte[] { // KEY
+                (byte) 0xA4, (byte) 0x78, (byte) 0x74, (byte) 0x86,
+                (byte) 0xEF, (byte) 0xED, (byte) 0x04, (byte) 0x96,
+                (byte) 0x28, (byte) 0x63, (byte) 0xAF, (byte) 0xD5,
+                (byte) 0x5A, (byte) 0x37, (byte) 0xFB, (byte) 0xC4,
+            },
+            new byte[] { // MESSAGE
+                (byte) 0x5E, (byte) 0xB6, (byte) 0x0C, (byte) 0x37,
+                (byte) 0xE3, (byte) 0xC4, (byte) 0xF2, (byte) 0x30,
+                (byte) 0xDC, (byte) 0xA8, (byte) 0x2E, (byte) 0x77,
+                (byte) 0xBF, (byte) 0x73, (byte) 0xA5, (byte) 0x5C,
+            },
+            new byte[] { // CIPHER
+                (byte) 0x0B, (byte) 0x71, (byte) 0x5A, (byte) 0x26,
+                (byte) 0x2C, (byte) 0xB3, (byte) 0x5A, (byte) 0x6F,
+                (byte) 0xB4, (byte) 0x45, (byte) 0x2F, (byte) 0x04,
+                (byte) 0x7B, (byte) 0x23, (byte) 0xC3, (byte) 0x0C,
+            }
+        )
+    );
+  }
 }

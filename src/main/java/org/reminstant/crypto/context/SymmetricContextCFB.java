@@ -1,7 +1,7 @@
 package org.reminstant.crypto.context;
 
 import org.reminstant.crypto.Bits;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.concurrent.ExecutorService;
 
@@ -9,13 +9,13 @@ public class SymmetricContextCFB extends AbstractSymmetricContext {
 
   private final byte[] initVector;
 
-  public SymmetricContextCFB(SymmetricCryptoSystem cryptoSystem, Padding paddingMode, byte[] initVector) {
-    this(cryptoSystem, paddingMode, initVector, DEFAULT_EXECUTOR);
+  public SymmetricContextCFB(SymmetricEncryptor encryptor, Padding paddingMode, byte[] initVector) {
+    this(encryptor, paddingMode, initVector, DEFAULT_EXECUTOR);
   }
 
-  public SymmetricContextCFB(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
+  public SymmetricContextCFB(SymmetricEncryptor encryptor, Padding paddingMode,
                              byte[] initVector, ExecutorService executor) {
-    super(cryptoSystem, paddingMode, executor);
+    super(encryptor, paddingMode, executor);
     validateInitialVector(initVector);
 
     this.initVector = initVector;
@@ -27,7 +27,7 @@ public class SymmetricContextCFB extends AbstractSymmetricContext {
     byte[] prevCipher = initVector;
     for (long i = 0; i < blockCount; ++i) {
       byte[] msg = messageReader.readBlock(i);
-      byte[] cipher = Bits.xor(msg, cryptoSystem.encrypt(prevCipher));
+      byte[] cipher = Bits.xor(msg, encryptor.encrypt(prevCipher));
       cipherWriter.writeBlock(i, cipher);
       prevCipher = cipher;
       incrementProgressIfPresent(progress);
@@ -40,7 +40,7 @@ public class SymmetricContextCFB extends AbstractSymmetricContext {
     operateParallel(i -> {
       byte[] prevCipher = i > 0 ? cipherReader.readBlock(i - 1) : initVector;
       byte[] cipher = cipherReader.readBlock(i);
-      byte[] msg = Bits.xor(cipher, cryptoSystem.encrypt(prevCipher));
+      byte[] msg = Bits.xor(cipher, encryptor.encrypt(prevCipher));
       messageWriter.writeBlock(i, msg);
       incrementProgressIfPresent(progress);
     }, blockCount);

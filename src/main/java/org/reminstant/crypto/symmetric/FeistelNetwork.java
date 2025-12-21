@@ -3,13 +3,13 @@ package org.reminstant.crypto.symmetric;
 import org.reminstant.crypto.Bits;
 import org.reminstant.crypto.CryptoOperation;
 import org.reminstant.crypto.KeyScheduler;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.IntUnaryOperator;
 
-public abstract class FeistelNetwork implements SymmetricCryptoSystem {
+public abstract class FeistelNetwork implements SymmetricEncryptor {
 
   private final CryptoOperation roundFunction;
   private final int blockByteSize;

@@ -2,7 +2,7 @@ package org.reminstant.crypto.context;
 
 import org.reminstant.crypto.Bits;
 import org.reminstant.crypto.exception.IllegalRandomDelta;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.math.BigInteger;
 import java.util.Arrays;
@@ -15,14 +15,14 @@ public class SymmetricContextRD extends AbstractSymmetricContext {
   private final BigInteger counterMask;
   private final BigInteger delta;
 
-  public SymmetricContextRD(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
-                             byte[] initVector, BigInteger delta) {
-    this(cryptoSystem, paddingMode, initVector, delta, DEFAULT_EXECUTOR);
+  public SymmetricContextRD(SymmetricEncryptor encryptor, Padding paddingMode,
+                            byte[] initVector, BigInteger delta) {
+    this(encryptor, paddingMode, initVector, delta, DEFAULT_EXECUTOR);
   }
 
-  public SymmetricContextRD(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
-                             byte[] initVector, BigInteger delta, ExecutorService executor) {
-    super(cryptoSystem, paddingMode, executor);
+  public SymmetricContextRD(SymmetricEncryptor encryptor, Padding paddingMode,
+                            byte[] initVector, BigInteger delta, ExecutorService executor) {
+    super(encryptor, paddingMode, executor);
     validateInitialVector(initVector);
     Objects.requireNonNull(delta, "delta cannot be null");
 
@@ -62,7 +62,7 @@ public class SymmetricContextRD extends AbstractSymmetricContext {
         tmp = tmp2;
       }
 
-      byte[] cipher = Bits.xor(msg, cryptoSystem.encrypt(tmp));
+      byte[] cipher = Bits.xor(msg, encryptor.encrypt(tmp));
       cipherWriter.writeBlock(i, cipher);
       incrementProgressIfPresent(progress);
     }, blockCount);

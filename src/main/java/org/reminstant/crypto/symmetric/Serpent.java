@@ -2,12 +2,12 @@ package org.reminstant.crypto.symmetric;
 
 import org.reminstant.crypto.Bits;
 import org.reminstant.crypto.KeyScheduler;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.List;
 import java.util.stream.IntStream;
 
-public final class Serpent implements SymmetricCryptoSystem {
+public final class Serpent implements SymmetricEncryptor {
 
   private static final int BLOCK_BYTE_SIZE = 16;
   private static final List<Integer> KEY_BYTE_SIZES = List.of(16, 24, 32);

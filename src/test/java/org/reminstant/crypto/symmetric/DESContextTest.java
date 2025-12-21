@@ -1,28 +1,37 @@
 package org.reminstant.crypto.symmetric;
 
+import org.junit.jupiter.api.Test;
+import org.reminstant.crypto.SymmetricEncryptor;
 import org.reminstant.crypto.context.*;
-import org.testng.Assert;
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
+import org.reminstant.crypto.symmetric.provider.EncryptDESDataProvider;
 
 import java.io.IOException;
 import java.math.BigInteger;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.*;
 
-public class DESContextTest extends AbstractContextTest {
+import static org.assertj.core.api.Assertions.assertThat;
+
+class DESContextTest extends AbstractContextTest {
 
   private static final String TEST_DIRECTORY = "src/test/resources/DESContextTest";
+
+  DESContextTest() {
+    super(new EncryptDESDataProvider());
+  }
 
   @Override
   protected String getTestDirectory() {
     return TEST_DIRECTORY;
   }
 
-  // region --- Test of cipher modes via separate encryption and decryption without using padding ---
+  @Override
+  protected SymmetricEncryptor getEncryptor(Object key) {
+    if (key instanceof byte[] validKey) {
+      return new DES(validKey);
+    }
+    throw new IllegalArgumentException("Illegal key");
+  }
+
+  // region --- SEPARATE ENCRYPTION/DECRYPTION TEST: all modes, no padding ---
 
   @Test
   void testECBEncryptionWithoutPadding() {
@@ -44,13 +53,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
-    
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
+
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -73,13 +83,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -105,13 +116,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCBC(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextCBC(encryptor, Padding.NONE, initVector);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -137,13 +149,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCBC(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextCBC(encryptor, Padding.NONE, initVector);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -169,13 +182,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextPCBC(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextPCBC(encryptor, Padding.NONE, initVector);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -201,13 +215,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context =  new SymmetricContextPCBC(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context =  new SymmetricContextPCBC(encryptor, Padding.NONE, initVector);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -233,13 +248,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCFB(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextCFB(encryptor, Padding.NONE, initVector);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -265,13 +281,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCFB(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextCFB(encryptor, Padding.NONE, initVector);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -297,13 +314,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextOFB(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextOFB(encryptor, Padding.NONE, initVector);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -329,13 +347,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextOFB(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextOFB(encryptor, Padding.NONE, initVector);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -361,13 +380,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCTR(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextCTR(encryptor, Padding.NONE, initVector);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -393,13 +413,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCTR(cryptoSystem, Padding.NONE, initVector);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextCTR(encryptor, Padding.NONE, initVector);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -427,13 +448,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextRD(cryptoSystem, Padding.NONE,initVector, delta);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextRD(encryptor, Padding.NONE,initVector, delta);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -461,18 +483,19 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextRD(cryptoSystem, Padding.NONE, initVector, delta);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextRD(encryptor, Padding.NONE, initVector, delta);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
-  // endregion
+  // endregion --- SEPARATE ENCRYPTION/DECRYPTION TEST: all modes, no padding ---
 
-  // region --- Test padding with separate encryption and decryption  ---
+  // region --- SEPARATE ENCRYPTION/DECRYPTION TEST: ECB mode, all paddings ---
 
   @Test
   void testZerosOneBytePaddingWithECBEncryption() {
@@ -490,13 +513,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -515,13 +539,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -540,13 +565,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -565,13 +591,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -589,13 +616,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -613,13 +641,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -638,13 +667,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -663,13 +693,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ZEROS);
 
     byte[] actualDecryptedMessage = context.decrypt(context.encrypt(message));
 
     // ASSERTION
-    Assert.assertEquals(actualDecryptedMessage, expectedDecryptedMessage);
+    assertThat(actualDecryptedMessage)
+        .isEqualTo(expectedDecryptedMessage);
   }
 
 
@@ -689,13 +720,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -714,13 +746,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -739,13 +772,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -764,13 +798,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -788,13 +823,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -812,13 +848,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -837,13 +874,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ANSI_X923);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ANSI_X923);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
 
@@ -863,13 +901,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -888,13 +927,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -913,13 +953,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -938,13 +979,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -962,13 +1004,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualCipher = context.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -986,13 +1029,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -1011,13 +1055,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.PKCS7);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.PKCS7);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
 
@@ -1037,13 +1082,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ISO_10126);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ISO_10126);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -1062,13 +1108,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ISO_10126);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ISO_10126);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -1086,13 +1133,14 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ISO_10126);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ISO_10126);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -1111,106 +1159,19 @@ public class DESContextTest extends AbstractContextTest {
     };
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ISO_10126);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.ISO_10126);
 
     byte[] actualMessage = context.decrypt(cipher);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
-  // endregion
+  // endregion --- SEPARATE ENCRYPTION/DECRYPTION TEST: ECB mode, all paddings ---
 
-  // region --- Test of cipher modes via both encryption and decryption ---
-
-  @Test(dataProvider = "messageKeyBundle")
-  void testECBCycle(byte[] key, byte[] message) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.ZEROS);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  @Test(dataProvider = "messageKeyInitVectorBundle")
-  void testCBCCycle(byte[] key, byte[] message, byte[] initVector) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCBC(cryptoSystem, Padding.ZEROS, initVector);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  @Test(dataProvider = "messageKeyInitVectorBundle")
-  void testPCBCCycle(byte[] key, byte[] message, byte[] initVector) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextPCBC(cryptoSystem, Padding.ZEROS, initVector);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  @Test(dataProvider = "messageKeyInitVectorBundle")
-  void testCFBCycle(byte[] key, byte[] message, byte[] initVector) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCFB(cryptoSystem, Padding.ZEROS, initVector);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  @Test(dataProvider = "messageKeyInitVectorBundle")
-  void testOFBCycle(byte[] key, byte[] message, byte[] initVector) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextOFB(cryptoSystem, Padding.ZEROS, initVector);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  @Test(dataProvider = "messageKeyInitVectorBundle")
-  void testCTRCycle(byte[] key, byte[] message, byte[] initVector) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextCTR(cryptoSystem, Padding.ZEROS, initVector);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  @Test(dataProvider = "messageKeyInitVectorDeltaBundle")
-  void testRDCycle(byte[] key, byte[] message, byte[] initVector, BigInteger delta) {
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextRD(cryptoSystem, Padding.ZEROS, initVector, delta);
-
-    byte[] decryptedMessage = context.decrypt(context.encrypt(message));
-
-    // ASSERTION
-    Assert.assertEquals(message, decryptedMessage);
-  }
-
-  // endregion
-
-  // region --- Test file encryption and decryption ---
+  // region --- SEPARATE ENCRYPTION/DECRYPTION TEST: files ---
 
   @Test
   void testFileReadEncryptionWithECB() throws IOException {
@@ -1231,13 +1192,14 @@ public class DESContextTest extends AbstractContextTest {
     writeToFile(in, message);
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     byte[] actualCipher = context.encrypt(in);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -1258,14 +1220,15 @@ public class DESContextTest extends AbstractContextTest {
     String out = TEST_DIRECTORY + "/wEncTestOut";
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     context.encrypt(message, out);
     byte[] actualCipher = readFromFile(out);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -1288,14 +1251,15 @@ public class DESContextTest extends AbstractContextTest {
     writeToFile(in, message);
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     context.encrypt(in, out);
     byte[] actualCipher = readFromFile(out);
 
     // ASSERTION
-    Assert.assertEquals(actualCipher, expectedCipher);
+    assertThat(actualCipher)
+        .isEqualTo(expectedCipher);
   }
 
   @Test
@@ -1317,13 +1281,14 @@ public class DESContextTest extends AbstractContextTest {
     writeToFile(in, cipher);
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     byte[] actualMessage = context.decrypt(in);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -1344,14 +1309,15 @@ public class DESContextTest extends AbstractContextTest {
     String out = TEST_DIRECTORY + "/wDecTestOut";
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     context.decrypt(cipher, out);
     byte[] actualMessage = readFromFile(out);
 
         // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -1374,382 +1340,17 @@ public class DESContextTest extends AbstractContextTest {
     writeToFile(in, cipher);
 
     // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextECB(cryptoSystem, Padding.NONE);
+    var encryptor = new DES(key);
+    var context = new SymmetricContextECB(encryptor, Padding.NONE);
 
     context.decrypt(in, out);
     byte[] actualMessage = readFromFile(out);
 
     // ASSERTION
-    Assert.assertEquals(actualMessage, expectedMessage);
+    assertThat(actualMessage)
+        .isEqualTo(expectedMessage);
   }
 
-
-  @Test
-  void testTextFileCycle() throws IOException, InterruptedException {
-    // SETUP
-    byte[] key = {
-        (byte) 0x55, (byte) 0x46, (byte) 0xEA, (byte) 0xDD, (byte) 0x5C, (byte) 0x59, (byte) 0xE9
-    };
-    byte[] initVector = {
-        (byte) 0x5a, (byte) 0xa8, (byte) 0x08, (byte) 0x43, (byte) 0x19, (byte) 0xe5, (byte) 0xd8, (byte) 0x2d,
-    };
-
-    String in = TEST_DIRECTORY + "/b_tree_tests";
-    String encOut = TEST_DIRECTORY + "/encryptedBTreeTests";
-    String decOut = TEST_DIRECTORY + "/decryptedBTreeTests";
-
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextPCBC(cryptoSystem, Padding.PKCS7, initVector);
-
-    context.encryptAsync(in, encOut)
-        .thenStronglyComposeAsync(() -> context.decryptAsync(encOut, decOut))
-        .waitCompletion();
-
-    // ASSERTION
-    Assert.assertTrue(areFilesEqual(in, decOut));
-  }
-
-  @Test
-  void testPictureFileCycle() throws IOException, InterruptedException {
-    // SETUP
-    byte[] key = {
-        (byte) 0x55, (byte) 0x46, (byte) 0xEA, (byte) 0xDD, (byte) 0x5C, (byte) 0x59, (byte) 0xE9
-    };
-    byte[] initVector = {
-        (byte) 0x5a, (byte) 0xa8, (byte) 0x08, (byte) 0x43, (byte) 0x19, (byte) 0xe5, (byte) 0xd8, (byte) 0x2d,
-    };
-    
-    String in = TEST_DIRECTORY + "/picture.jpg";
-    String encOut = TEST_DIRECTORY + "/encryptedPicture";
-    String decOut = TEST_DIRECTORY + "/decryptedPicture.jpg";
-
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextOFB(cryptoSystem, Padding.ANSI_X923, initVector);
-
-    context.encryptAsync(in, encOut)
-        .thenStronglyComposeAsync(() -> context.decryptAsync(encOut, decOut))
-        .waitCompletion();
-
-    // ASSERTION
-    Assert.assertTrue(areFilesEqual(in, decOut));
-  }
-
-  @Test
-  void testEmptyTextFileCycle() throws IOException, InterruptedException {
-    // SETUP
-    byte[] key = {
-        (byte) 0x55, (byte) 0x46, (byte) 0xEA, (byte) 0xDD, (byte) 0x5C, (byte) 0x59, (byte) 0xE9
-    };
-    byte[] initVector = {
-        (byte) 0x5a, (byte) 0xa8, (byte) 0x08, (byte) 0x43, (byte) 0x19, (byte) 0xe5, (byte) 0xd8, (byte) 0x2d,
-    };
-
-    String in = TEST_DIRECTORY + "/emptyText";
-    String encOut = TEST_DIRECTORY + "/encryptedEmptyText";
-    String decOut = TEST_DIRECTORY + "/decryptedEmptyText";
-
-    // EXECUTION
-    var cryptoSystem = new DES(key);
-    var context = new SymmetricContextPCBC(cryptoSystem, Padding.PKCS7, initVector);
-
-    context.encryptAsync(in, encOut)
-        .thenStronglyComposeAsync(() -> context.decryptAsync(encOut, decOut))
-        .waitCompletion();
-
-    // ASSERTION
-    Assert.assertTrue(areFilesEqual(in, decOut));
-  }
-
-//  @Test
-//  void testPictureFileCycle2() throws IOException {
-//    // SETUP
-//    byte[] key = {
-//        (byte) 0x55, (byte) 0x46, (byte) 0xEA, (byte) 0xDD, (byte) 0x5C, (byte) 0x59, (byte) 0xE9
-//    };
-//    byte[] initVector = {
-//        (byte) 0x5a, (byte) 0xa8, (byte) 0x08, (byte) 0x43, (byte) 0x19, (byte) 0xe5, (byte) 0xd8, (byte) 0x2d,
-//    };
-//
-//    String in = TEST_DIRECTORY + "/picture.jpg";
-//    String encOut = TEST_DIRECTORY + "/encryptedPicture";
-//    String decOut = TEST_DIRECTORY + "/decryptedPicture.jpg";
-//
-//    // EXECUTION
-//    var cryptoSystem = new DES(key);
-//    var context = new SymmetricCryptoContext(cryptoSystem, Padding.ANSI_X923, BlockCipherModeEnum.OFB, initVector);
-//
-//    context.encrypt(in, encOut);
-//    context.decrypt(encOut, decOut);
-//
-//    // ASSERTION
-//    Assert.assertTrue(areFilesEqual(in, decOut));
-//  }
-
-//  @Test
-//  void testPDFFileCycle() throws IOException {
-//    // SETUP
-//    byte[] key = {
-//        (byte) 0x55, (byte) 0x46, (byte) 0xEA, (byte) 0xDD, (byte) 0x5C, (byte) 0x59, (byte) 0xE9
-//    };
-//    byte[] initVector = {
-//        (byte) 0x5a, (byte) 0xa8, (byte) 0x08, (byte) 0x43, (byte) 0x19, (byte) 0xe5, (byte) 0xd8, (byte) 0x2d,
-//    };
-//
-//    String in = TEST_DIRECTORY + "/Ch_Date_BD.pdf";
-//    String encOut = TEST_DIRECTORY + "/encryptedPDF";
-//    String decOut = TEST_DIRECTORY + "/decryptedPDF.pdf";
-//
-//    // EXECUTION
-//    var cryptoSystem = new DES(key);
-//    var context = new SymmetricCryptoContext(cryptoSystem, Padding.ANSI_X923, BlockCipherModeEnum.ECB, initVector);
-//
-//    context.encrypt(in, encOut);
-//    context.decrypt(encOut, decOut);
-//
-//    // ASSERTION
-//    Assert.assertTrue(areFilesEqual(in, decOut));
-//  }
-
-  // endregion
-
-  // region --- Data providers ---
-
-  byte[][] messagesProvider() {
-    return new byte[][] {
-        {
-          (byte) 0xFD, (byte) 0xCE, (byte) 0xA5, (byte) 0x8D,
-          (byte) 0x37, (byte) 0x0B, (byte) 0x42, (byte) 0x50,
-        },
-        {
-          (byte) 0x0C, (byte) 0x90, (byte) 0xA9, (byte) 0xD4, (byte) 0x0A, (byte) 0x3A, (byte) 0x96, (byte) 0x31,
-          (byte) 0x18, (byte) 0x2E, (byte) 0x9C, (byte) 0xFE, (byte) 0x5E, (byte) 0x42, (byte) 0x0A, (byte) 0x6A,
-        },
-        {
-          (byte) 0x57, (byte) 0x30, (byte) 0x4A, (byte) 0xF5, (byte) 0x44, (byte) 0xA9, (byte) 0x55, (byte) 0x70,
-          (byte) 0x4D, (byte) 0xA5, (byte) 0x39, (byte) 0x2F, (byte) 0xEF, (byte) 0x67, (byte) 0x12, (byte) 0x33,
-          (byte) 0x7D, (byte) 0xF4, (byte) 0x42, (byte) 0xED, (byte) 0x32, (byte) 0xB4, (byte) 0x50, (byte) 0x84,
-          (byte) 0x8D, (byte) 0x8D, (byte) 0xE6, (byte) 0x73, (byte) 0x69, (byte) 0x5F, (byte) 0x6F, (byte) 0x91,
-          (byte) 0x5E, (byte) 0x60, (byte) 0x55, (byte) 0x73, (byte) 0xC0, (byte) 0xF2, (byte) 0x99, (byte) 0xA5,
-          (byte) 0xFE, (byte) 0xE6, (byte) 0x35, (byte) 0x17, (byte) 0x99, (byte) 0x59, (byte) 0x98, (byte) 0x54,
-          (byte) 0xD4, (byte) 0x1B, (byte) 0xE8, (byte) 0x98, (byte) 0x21, (byte) 0xA4, (byte) 0xBE, (byte) 0x9B,
-          (byte) 0xEE, (byte) 0xC5, (byte) 0xBC, (byte) 0x7D, (byte) 0x43, (byte) 0x6B, (byte) 0x4B, (byte) 0xD6,
-          (byte) 0x17, (byte) 0xF3, (byte) 0x67, (byte) 0xF3, (byte) 0xF7, (byte) 0x11, (byte) 0x53, (byte) 0x7B,
-          (byte) 0xB3, (byte) 0x65, (byte) 0x3D, (byte) 0xCD, (byte) 0xC5, (byte) 0xB4, (byte) 0xB0, (byte) 0xDD,
-          (byte) 0xA8, (byte) 0x69, (byte) 0xBC, (byte) 0xD8, (byte) 0xBD, (byte) 0x4E, (byte) 0x64, (byte) 0xC2,
-          (byte) 0x00, (byte) 0x75, (byte) 0x0D, (byte) 0x20, (byte) 0x91, (byte) 0x4C, (byte) 0xC4, (byte) 0x89,
-          (byte) 0x8D, (byte) 0x7F, (byte) 0x44, (byte) 0x1B, (byte) 0xB3, (byte) 0x5A, (byte) 0x90, (byte) 0xF3,
-          (byte) 0xEB, (byte) 0xBD, (byte) 0xDD, (byte) 0xE3, (byte) 0x91, (byte) 0xE0, (byte) 0x64, (byte) 0xC3,
-          (byte) 0x44, (byte) 0xE4, (byte) 0x17, (byte) 0x2A, (byte) 0xAC, (byte) 0xC5, (byte) 0xBA, (byte) 0x09,
-          (byte) 0xB7, (byte) 0xBA, (byte) 0xD4, (byte) 0xC7, (byte) 0x94, (byte) 0x7F, (byte) 0xEE, (byte) 0x6C,
-        },
-        {
-          (byte) 0x59, (byte) 0x19, (byte) 0x40, (byte) 0x73, (byte) 0xAC, (byte) 0x50, (byte) 0xBE, (byte) 0xEE,
-          (byte) 0x7C, (byte) 0x24
-        },
-        {
-          (byte) 0xAF, (byte) 0x86, (byte) 0xB1, (byte) 0x8F, (byte) 0x3B, (byte) 0x02, (byte) 0xED, (byte) 0x5B,
-          (byte) 0xDF, (byte) 0xAF, (byte) 0xCF, (byte) 0x3B, (byte) 0x59, (byte) 0x7A, (byte) 0x18, (byte) 0x1D,
-          (byte) 0x30, (byte) 0xA9, (byte) 0xC7, (byte) 0xFF, (byte) 0xDF, (byte) 0x06, (byte) 0xE4, (byte) 0xA2,
-          (byte) 0x72, (byte) 0x6C, (byte) 0x68, (byte) 0x26, (byte) 0x56, (byte) 0xBF, (byte) 0x6E, (byte) 0x29,
-          (byte) 0x66, (byte) 0xCC, (byte) 0x79, (byte) 0xAF
-        },
-        {
-          (byte) 0xF5, (byte) 0x01, (byte) 0x77, (byte) 0x6E, (byte) 0x14, (byte) 0x41, (byte) 0x2C, (byte) 0x74,
-          (byte) 0xE4, (byte) 0x47, (byte) 0xA0, (byte) 0x01, (byte) 0x1C, (byte) 0x96, (byte) 0x6C, (byte) 0x4A,
-          (byte) 0x97, (byte) 0xBF, (byte) 0x78, (byte) 0xAA, (byte) 0x72, (byte) 0x06, (byte) 0x82, (byte) 0xAE,
-          (byte) 0x15, (byte) 0x9E, (byte) 0xAD, (byte) 0x2C, (byte) 0x3F, (byte) 0xF7, (byte) 0x46, (byte) 0x71,
-          (byte) 0x5E, (byte) 0x33, (byte) 0x85, (byte) 0xF8, (byte) 0x5A, (byte) 0x44, (byte) 0xFC, (byte) 0x71,
-          (byte) 0x04, (byte) 0xDF, (byte) 0x50, (byte) 0x3C, (byte) 0x82, (byte) 0x23, (byte) 0x58, (byte) 0xCC,
-          (byte) 0x69, (byte) 0xBC, (byte) 0xFD, (byte) 0xF4, (byte) 0xA3, (byte) 0xEA, (byte) 0x93, (byte) 0xA8,
-          (byte) 0x5A, (byte) 0xCD, (byte) 0x07, (byte) 0xBA, (byte) 0xAA, (byte) 0xD1, (byte) 0xDA, (byte) 0xCD,
-          (byte) 0x16, (byte) 0x89, (byte) 0x01, (byte) 0x6C, (byte) 0x9A, (byte) 0x28, (byte) 0x2D, (byte) 0x61,
-          (byte) 0x17, (byte) 0x09, (byte) 0x1F, (byte) 0xE7, (byte) 0x02, (byte) 0x1E, (byte) 0xAB, (byte) 0xD0,
-          (byte) 0x22, (byte) 0x49, (byte) 0x8D, (byte) 0x29, (byte) 0x0D, (byte) 0xBA, (byte) 0x5C, (byte) 0xD2,
-          (byte) 0x0A, (byte) 0x35, (byte) 0xDD, (byte) 0xDB, (byte) 0xC8, (byte) 0x38, (byte) 0xFA, (byte) 0x89,
-          (byte) 0x86, (byte) 0xA8, (byte) 0x5C, (byte) 0x6C, (byte) 0xF3, (byte) 0x5A, (byte) 0xA8, (byte) 0x5E,
-          (byte) 0x08, (byte) 0x43, (byte) 0x19
-        }
-    };
-  }
-
-  byte[][] keysProvider() {
-    return new byte[][] {
-        { (byte) 0x4B, (byte) 0x05, (byte) 0xCA, (byte) 0xFD, (byte) 0x93, (byte) 0xE3, (byte) 0x15 },
-        { (byte) 0x91, (byte) 0xFF, (byte) 0xFD, (byte) 0x04, (byte) 0xDA, (byte) 0xC5, (byte) 0xE4 },
-        { (byte) 0x6E, (byte) 0x27, (byte) 0xF7, (byte) 0x83, (byte) 0x4E, (byte) 0xEB, (byte) 0xDB },
-        { (byte) 0x3B, (byte) 0x70, (byte) 0xA0, (byte) 0xE8, (byte) 0x7E, (byte) 0x9A, (byte) 0x8E },
-        { (byte) 0x59, (byte) 0x06, (byte) 0x80, (byte) 0xC0, (byte) 0x2E, (byte) 0xC2, (byte) 0x92 },
-        { (byte) 0x6F, (byte) 0xA1, (byte) 0x99, (byte) 0x53, (byte) 0xFA, (byte) 0x82, (byte) 0x58 },
-        { (byte) 0x87, (byte) 0xAC, (byte) 0xE7, (byte) 0x29, (byte) 0x52, (byte) 0x72, (byte) 0xBF },
-        { (byte) 0x52, (byte) 0xB6, (byte) 0x43, (byte) 0xC9, (byte) 0xB3, (byte) 0x29, (byte) 0xDD },
-        { (byte) 0x9B, (byte) 0x10, (byte) 0x66, (byte) 0xA5, (byte) 0xDB, (byte) 0x1D, (byte) 0xC0 },
-        { (byte) 0x97, (byte) 0x01, (byte) 0x20, (byte) 0xF7, (byte) 0x7D, (byte) 0x04, (byte) 0x24 },
-        { (byte) 0xB0, (byte) 0x2B, (byte) 0xCD, (byte) 0xE3, (byte) 0x06, (byte) 0x8E, (byte) 0x11 },
-    };
-  }
-
-  BigInteger[] deltasProvider() {
-    return new BigInteger[] {
-        new BigInteger("0CB803D5AB15D23E", 16),
-        new BigInteger("D4B7538FA95D9E8F", 16),
-        new BigInteger("8837E85E8F4DD256", 16),
-        new BigInteger("89067935879CF65C", 16),
-        new BigInteger("2E72E9AC777404B0", 16),
-        new BigInteger("C9CAF4253EEFA1B7", 16),
-        new BigInteger("00B3DAA3C7110D2D", 16),
-        new BigInteger("ECA2FA29F1AB2AF0", 16),
-        new BigInteger("FFFFFFFFFFFFFFFF", 16),
-        new BigInteger("F000000000000000", 16),
-    };
-  }
-
-  byte[][] initVectorsProvider() {
-    return new byte[][] {
-        {
-          (byte) 0xE6, (byte) 0x7F, (byte) 0xF9, (byte) 0xAF,
-          (byte) 0x07, (byte) 0xCE, (byte) 0x24, (byte) 0xB9,
-        },
-        {
-          (byte) 0x25, (byte) 0x15, (byte) 0x98, (byte) 0xCF,
-          (byte) 0x95, (byte) 0x6F, (byte) 0xFD, (byte) 0x0F,
-        },
-        {
-          (byte) 0x43, (byte) 0xA9, (byte) 0x84, (byte) 0xBD,
-          (byte) 0xA7, (byte) 0xF9, (byte) 0x7E, (byte) 0x98,
-        },
-        {
-          (byte) 0x40, (byte) 0xC2, (byte) 0xE8, (byte) 0xBB,
-          (byte) 0x0A, (byte) 0x16, (byte) 0x87, (byte) 0x4D,
-        },
-        {
-          (byte) 0x91, (byte) 0xA2, (byte) 0x5A, (byte) 0x83,
-          (byte) 0xE7, (byte) 0x28, (byte) 0xA9, (byte) 0x3F,
-        },
-        {
-          (byte) 0x13, (byte) 0x3D, (byte) 0xB0, (byte) 0x79,
-          (byte) 0x69, (byte) 0xB3, (byte) 0xC8, (byte) 0x45,
-        },
-        {
-          (byte) 0xCD, (byte) 0x57, (byte) 0x96, (byte) 0x95,
-          (byte) 0xB3, (byte) 0xC5, (byte) 0xCA, (byte) 0x13,
-        },
-        {
-          (byte) 0x9A, (byte) 0x63, (byte) 0x79, (byte) 0x09,
-          (byte) 0xD5, (byte) 0xAF, (byte) 0x57, (byte) 0xED,
-        },
-    };
-  }
-
-  @DataProvider(name = "messageKeyBundle")
-  Object[][] messageKeyProvider() {
-    byte[][] keys = keysProvider();
-    byte[][] messages = messagesProvider();
-
-    int resLen = keys.length * messages.length;
-    byte[][][] res = new byte[resLen][][];
-
-    for (int i = 0; i < keys.length; ++i) {
-      for (int j = 0; j < messages.length; ++j) {
-        int ind = i * messages.length + j;
-        res[ind] = new byte[][] { keys[i], messages[j] };
-      }
-    }
-
-    return res;
-  }
-
-  @DataProvider(name = "messageKeyInitVectorBundle")
-  Object[][] messageKeyInitVectorProvider() {
-    byte[][] keys = keysProvider();
-    byte[][] messages = messagesProvider();
-    byte[][] initVectors = initVectorsProvider();
-
-    int resLen = keys.length * messages.length * initVectors.length;
-    byte[][][] res = new byte[resLen][][];
-
-    for (int i = 0; i < keys.length; ++i) {
-      for (int j = 0; j < messages.length; ++j) {
-        for (int k = 0; k < initVectors.length; ++k) {
-          int ind = i * messages.length * initVectors.length + j * initVectors.length + k;
-          res[ind] = new byte[][] { keys[i], messages[j], initVectors[k] };
-        }
-      }
-    }
-
-    return res;
-  }
-
-  @DataProvider(name = "messageKeyInitVectorDeltaBundle")
-  Object[][] messageKeyInitVectorDeltaProvider() {
-    byte[][] keys = keysProvider();
-    byte[][] messages = messagesProvider();
-    byte[][] initVectors = initVectorsProvider();
-    BigInteger[] deltas = deltasProvider();
-
-    int resLen = keys.length * messages.length * initVectors.length * deltas.length;
-    Object[][] res = new Object[resLen][];
-
-    for (int i = 0; i < keys.length; ++i) {
-      for (int j = 0; j < messages.length; ++j) {
-        for (int k = 0; k < initVectors.length; ++k) {
-          for (int l = 0; l < deltas.length; ++l)
-          {
-            int ind = i * messages.length * initVectors.length * deltas.length +
-                j * initVectors.length * deltas.length + k * deltas.length + l;
-            res[ind] = new Object[] { keys[i], messages[j], initVectors[k], deltas[l] };
-          }
-        }
-      }
-    }
-
-    return res;
-  }
-
-  // endregion
-
-  // region -- Utility --
-
-  void writeToFile(String path, byte[] arr) throws IOException {
-    try (FileChannel fileChannel = FileChannel.open(Path.of(path),
-        StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
-      @SuppressWarnings("unused")
-      int written = fileChannel.write(ByteBuffer.wrap(arr));
-    }
-  }
-
-  byte[] readFromFile(String path) throws IOException {
-    try (FileChannel fileChannel = FileChannel.open(Path.of(path), StandardOpenOption.READ)) {
-      byte[] arr = new byte[(int) fileChannel.size()];
-      fileChannel.read(ByteBuffer.wrap(arr));
-      return arr;
-    }
-  }
-
-  boolean areFilesEqual(String path1, String path2) throws IOException {
-    try (FileChannel fileChannel1 = FileChannel.open(Path.of(path1), StandardOpenOption.READ);
-         FileChannel fileChannel2 = FileChannel.open(Path.of(path2), StandardOpenOption.READ)) {
-      if (fileChannel1.size() != fileChannel2.size()) {
-        return false;
-      }
-
-      int blockSize = 1 << 16;
-      byte[] arr1 = new byte[blockSize];
-      byte[] arr2 = new byte[blockSize];
-      for (long i = 0; i < fileChannel1.size(); i += blockSize) {
-        fileChannel1.read(ByteBuffer.wrap(arr1));
-        fileChannel2.read(ByteBuffer.wrap(arr2));
-        if (!Arrays.equals(arr1, arr2)) {
-          return false;
-        }
-      }
-
-      return true;
-    }
-  }
-
-  // endregion
+  // endregion --- SEPARATE ENCRYPTION/DECRYPTION TEST: files ---
 
 }

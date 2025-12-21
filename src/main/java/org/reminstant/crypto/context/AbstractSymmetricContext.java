@@ -4,7 +4,7 @@ import org.reminstant.concurrent.ChainableFuture;
 import org.reminstant.crypto.exception.IllegalCipherSize;
 import org.reminstant.crypto.exception.IllegalInitialVector;
 import org.reminstant.crypto.SymmetricContext;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,25 +33,25 @@ public abstract class AbstractSymmetricContext implements SymmetricContext {
   private final Padding paddingMode;
 
   protected final int blockByteSize;
-  protected final SymmetricCryptoSystem cryptoSystem;
+  protected final SymmetricEncryptor encryptor;
 
-  protected AbstractSymmetricContext(SymmetricCryptoSystem cryptoSystem, Padding paddingMode) {
-    this(cryptoSystem, paddingMode, DEFAULT_EXECUTOR);
+  protected AbstractSymmetricContext(SymmetricEncryptor encryptor, Padding paddingMode) {
+    this(encryptor, paddingMode, DEFAULT_EXECUTOR);
   }
 
-  protected AbstractSymmetricContext(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
+  protected AbstractSymmetricContext(SymmetricEncryptor encryptor, Padding paddingMode,
                                      ExecutorService executor) {
-    Objects.requireNonNull(cryptoSystem, "cryptoSystem cannot be null");
+    Objects.requireNonNull(encryptor, "encryptor cannot be null");
     Objects.requireNonNull(paddingMode, "paddingMode cannot be null");
     Objects.requireNonNull(executor, "executor cannot be null");
-    if (cryptoSystem.getBlockByteSize() > paddingMode.getMaxSupportedBlockSize()) {
+    if (encryptor.getBlockByteSize() > paddingMode.getMaxSupportedBlockSize()) {
       throw new IllegalArgumentException(
           "Given crypto-system has block which byte size is too big for given padding");
     }
-    this.cryptoSystem = cryptoSystem;
+    this.encryptor = encryptor;
     this.paddingMode = paddingMode;
     this.executor = executor;
-    this.blockByteSize = cryptoSystem.getBlockByteSize();
+    this.blockByteSize = encryptor.getBlockByteSize();
   }
 
   // region --- Public methods ---

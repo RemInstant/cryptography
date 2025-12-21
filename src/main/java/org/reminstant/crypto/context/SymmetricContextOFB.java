@@ -1,7 +1,7 @@
 package org.reminstant.crypto.context;
 
 import org.reminstant.crypto.Bits;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.concurrent.ExecutorService;
 
@@ -9,13 +9,13 @@ public class SymmetricContextOFB extends AbstractSymmetricContext {
 
   private final byte[] initVector;
 
-  public SymmetricContextOFB(SymmetricCryptoSystem cryptoSystem, Padding paddingMode, byte[] initVector) {
-    this(cryptoSystem, paddingMode, initVector, DEFAULT_EXECUTOR);
+  public SymmetricContextOFB(SymmetricEncryptor encryptor, Padding paddingMode, byte[] initVector) {
+    this(encryptor, paddingMode, initVector, DEFAULT_EXECUTOR);
   }
 
-  public SymmetricContextOFB(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
+  public SymmetricContextOFB(SymmetricEncryptor encryptor, Padding paddingMode,
                              byte[] initVector, ExecutorService executor) {
-    super(cryptoSystem, paddingMode, executor);
+    super(encryptor, paddingMode, executor);
     validateInitialVector(initVector);
 
     this.initVector = initVector;
@@ -26,7 +26,7 @@ public class SymmetricContextOFB extends AbstractSymmetricContext {
                          long blockCount, CryptoProgress<?> progress) {
     byte[] tmp = initVector;
     for (long i = 0; i < blockCount; ++i) {
-      tmp = cryptoSystem.encrypt(tmp);
+      tmp = encryptor.encrypt(tmp);
       byte[] msg = messageReader.readBlock(i);
       byte[] cipher = Bits.xor(msg, tmp);
       cipherWriter.writeBlock(i, cipher);

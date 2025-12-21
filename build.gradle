@@ -16,17 +16,15 @@ dependencies {
 
     implementation 'ch.qos.logback:logback-classic:1.5.18'
 
-//    testImplementation platform('org.junit:junit-bom:5.10.0')
-//    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testImplementation 'org.testng:testng:7.11.0'
-//    testImplementation 'org.assertj:assertj-core:3.27.6'
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core:3.27.6'
     testImplementation 'org.openjdk.jmh:jmh-core:1.37'
     testImplementation 'org.openjdk.jmh:jmh-generator-annprocess:1.37'
 }
 
 test {
-    useTestNG()
-//    useJUnitPlatform()
+    useJUnitPlatform()
 }
 
 publishing {

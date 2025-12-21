@@ -1,13 +1,16 @@
 package org.reminstant.crypto.symmetric;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.reminstant.crypto.CryptoOperation;
-import org.reminstant.crypto.SymmetricCryptoSystem;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import org.reminstant.crypto.SymmetricEncryptor;
 
 import java.util.stream.IntStream;
 
-public class FeistelNetworkTest {
+import static org.assertj.core.api.Assertions.assertThat;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class FeistelNetworkTest {
 
   CryptoOperation feistelFunction = (data, key) -> {
     byte[] res = new byte[data.length];
@@ -30,13 +33,14 @@ public class FeistelNetworkTest {
     };
 
     // EXECUTION
-    SymmetricCryptoSystem feistelNetwork = new FeistelNetwork(
+    SymmetricEncryptor feistelNetwork = new FeistelNetwork(
         key -> roundKeys, feistelFunction, 4, null) {};
 
     byte[] actualCipherText = feistelNetwork.encrypt(message);
 
     // ASSERTION
-    Assert.assertEquals(actualCipherText, expectedCipherText);
+    assertThat(actualCipherText)
+        .isEqualTo(expectedCipherText);
   }
 
   @Test
@@ -54,13 +58,14 @@ public class FeistelNetworkTest {
     };
 
     // EXECUTION
-    SymmetricCryptoSystem feistelNetwork = new FeistelNetwork(
+    SymmetricEncryptor feistelNetwork = new FeistelNetwork(
         key -> roundKeys, feistelFunction, 4, null) {};
 
     byte[] decryptedMessage = feistelNetwork.decrypt(cipherText);
 
     // ASSERTION
-    Assert.assertEquals(decryptedMessage, expectedMessage);
+    assertThat(decryptedMessage)
+        .isEqualTo(expectedMessage);
   }
 
   @Test
@@ -82,12 +87,13 @@ public class FeistelNetworkTest {
     };
 
     // EXECUTION
-    SymmetricCryptoSystem feistelNetwork = new FeistelNetwork(
+    SymmetricEncryptor feistelNetwork = new FeistelNetwork(
         key -> roundKeys, feistelFunction, 4, null) {};
 
     byte[] decryptedMessage = feistelNetwork.decrypt(feistelNetwork.encrypt(message));
 
     // ASSERTION
-    Assert.assertEquals(decryptedMessage, message);
+    assertThat(decryptedMessage)
+        .isEqualTo(message);
   }
 }

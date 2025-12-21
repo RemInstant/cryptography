@@ -2,7 +2,7 @@ package org.reminstant.crypto.context;
 
 import org.reminstant.concurrent.ChainableFuture;
 import org.reminstant.crypto.Bits;
-import org.reminstant.crypto.SymmetricCryptoSystem;
+import org.reminstant.crypto.SymmetricEncryptor;
 import org.reminstant.crypto.symmetric.DEAL;
 import org.reminstant.crypto.symmetric.DES;
 import org.reminstant.crypto.symmetric.MAGENTA;
@@ -36,7 +36,7 @@ public final class SymmetricCryptoContext {
 
 
   private final ExecutorService executor;
-  private final SymmetricCryptoSystem cryptoSystem;
+  private final SymmetricEncryptor encryptor;
   private final Padding paddingMode;
   private final BlockCipherModeEnum encryptionMode;
   private final int blockByteSize;
@@ -45,8 +45,8 @@ public final class SymmetricCryptoContext {
   private final Map<String, Object> extraConfig;
 
 
-  public static List<Integer> getCryptoSystemKeySizes(String cryptoSystemName) {
-    return switch (cryptoSystemName) {
+  public static List<Integer> getencryptorKeySizes(String encryptorName) {
+    return switch (encryptorName) {
       case "DES" -> DES.getKeyByteSizes();
       case "DEAL" -> DEAL.getKeyByteSizes();
       case "MAGENTA" -> MAGENTA.getKeyByteSizes();
@@ -55,8 +55,8 @@ public final class SymmetricCryptoContext {
     };
   }
 
-  public static SymmetricCryptoSystem getCryptoSystem(String cryptoSystemName, byte[] key) {
-    return switch (cryptoSystemName) {
+  public static SymmetricEncryptor getencryptor(String encryptorName, byte[] key) {
+    return switch (encryptorName) {
       case "DES" -> new DES(key);
       case "DEAL" -> new DEAL(key);
       case "MAGENTA" -> new MAGENTA(key);
@@ -65,15 +65,15 @@ public final class SymmetricCryptoContext {
     };
   }
 
-  public static byte[] extractKey(String cryptoSystemName, byte[] otherKey) {
-    List<Integer> keyByteSizes = getCryptoSystemKeySizes(cryptoSystemName);
+  public static byte[] extractKey(String encryptorName, byte[] otherKey) {
+    List<Integer> keyByteSizes = getencryptorKeySizes(encryptorName);
     int idx = Collections.binarySearch(keyByteSizes, otherKey.length);
     if (idx >= 0) {
       return otherKey;
     }
     idx = -(idx + 1);
     if (idx == 0) {
-      throw new IllegalArgumentException("otherKey is too small for the given cryptoSystem");
+      throw new IllegalArgumentException("otherKey is too small for the given encryptor");
     }
 
     int length = keyByteSizes.get(idx - 1);
@@ -82,50 +82,50 @@ public final class SymmetricCryptoContext {
     return key;
   }
 
-  public static byte[] generateInitVector(SymmetricCryptoSystem cryptoSystem) {
-    byte[] initVector = new byte[cryptoSystem.getBlockByteSize()];
+  public static byte[] generateInitVector(SymmetricEncryptor encryptor) {
+    byte[] initVector = new byte[encryptor.getBlockByteSize()];
     random.nextBytes(initVector);
     return initVector;
   }
 
-  public static BigInteger generateRandomDelta(SymmetricCryptoSystem cryptoSystem) {
-    byte[] bytes = generateInitVector(cryptoSystem);
+  public static BigInteger generateRandomDelta(SymmetricEncryptor encryptor) {
+    byte[] bytes = generateInitVector(encryptor);
     bytes[0] = (byte) 0xFF;
     bytes[bytes.length - 1] = (byte) 0xFF;
     return new BigInteger(1, bytes);
   }
 
-  public static SymmetricCryptoContext generateContext(String cryptoSystemName, byte[] key,
+  public static SymmetricCryptoContext generateContext(String encryptorName, byte[] key,
                                                        Padding paddingMode, BlockCipherModeEnum cipherMode) {
-    key = extractKey(cryptoSystemName, key);
-    SymmetricCryptoSystem cryptoSystem = getCryptoSystem(cryptoSystemName, key);
+    key = extractKey(encryptorName, key);
+    SymmetricEncryptor encryptor = getencryptor(encryptorName, key);
     byte[] initVector = null;
     Map<String, Object> extraConfig = new HashMap<>();
 
     if (!cipherMode.equals(BlockCipherModeEnum.ECB)) {
-      initVector = generateInitVector(cryptoSystem);
+      initVector = generateInitVector(encryptor);
     }
     if (cipherMode.equals(BlockCipherModeEnum.RD)) {
-      extraConfig.put(RD_PARAM, generateRandomDelta(cryptoSystem));
+      extraConfig.put(RD_PARAM, generateRandomDelta(encryptor));
     }
 
-    return new SymmetricCryptoContext(cryptoSystem, paddingMode, cipherMode, initVector, extraConfig);
+    return new SymmetricCryptoContext(encryptor, paddingMode, cipherMode, initVector, extraConfig);
   }
 
-  public SymmetricCryptoContext(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
+  public SymmetricCryptoContext(SymmetricEncryptor encryptor, Padding paddingMode,
                                 BlockCipherModeEnum cipherMode, byte[] initVector,
                                 Map<String, Object> extraConfig) {
-    Objects.requireNonNull(cryptoSystem, "CryptoContext requires non-null cryptoSystem");
+    Objects.requireNonNull(encryptor, "CryptoContext requires non-null encryptor");
     Objects.requireNonNull(paddingMode, "CryptoContext requires non-null paddingMode");
     Objects.requireNonNull(cipherMode, "CryptoContext requires non-null cipherMode");
     Objects.requireNonNull(extraConfig, "CryptoContext requires non-null extraConfig");
 
-    this.cryptoSystem = cryptoSystem;
+    this.encryptor = encryptor;
     this.paddingMode = paddingMode;
     this.encryptionMode = cipherMode;
     this.initVector = initVector;
     this.extraConfig = extraConfig;
-    this.blockByteSize = cryptoSystem.getBlockByteSize();
+    this.blockByteSize = encryptor.getBlockByteSize();
 
     if (cipherMode.isInitVectorRequires()) {
       Objects.requireNonNull(initVector, String.format("%s mode requires initial vector", cipherMode.name()));
@@ -154,14 +154,14 @@ public final class SymmetricCryptoContext {
     this.executor = DEFAULT_EXECUTOR;
   }
 
-  public SymmetricCryptoContext(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
+  public SymmetricCryptoContext(SymmetricEncryptor encryptor, Padding paddingMode,
                                 BlockCipherModeEnum encryptionMode, byte[] initVector) {
-    this(cryptoSystem, paddingMode, encryptionMode, initVector, Collections.emptyMap());
+    this(encryptor, paddingMode, encryptionMode, initVector, Collections.emptyMap());
   }
 
-  public SymmetricCryptoContext(SymmetricCryptoSystem cryptoSystem, Padding paddingMode,
+  public SymmetricCryptoContext(SymmetricEncryptor encryptor, Padding paddingMode,
                                 BlockCipherModeEnum encryptionMode) {
-    this(cryptoSystem, paddingMode, encryptionMode, null, Collections.emptyMap());
+    this(encryptor, paddingMode, encryptionMode, null, Collections.emptyMap());
   }
 
 
@@ -389,7 +389,7 @@ public final class SymmetricCryptoContext {
   private void encryptByECB(DataReader msgReader, DataWriter cipherWriter,
                             long blockCount, CryptoProgress<?> progress) {
     operateParallel(i -> {
-      cipherWriter.writeBlock(i, cryptoSystem.encrypt(msgReader.readBlock(i)));
+      cipherWriter.writeBlock(i, encryptor.encrypt(msgReader.readBlock(i)));
       incrementProgressIfPresent(progress);
     }, blockCount);
   }
@@ -397,7 +397,7 @@ public final class SymmetricCryptoContext {
   private void decryptByECB(DataReader cipherReader, DataWriter msgWriter,
                             long blockCount, CryptoProgress<?> progress) {
     operateParallel(i -> {
-      msgWriter.writeBlock(i, cryptoSystem.decrypt(cipherReader.readBlock(i)));
+      msgWriter.writeBlock(i, encryptor.decrypt(cipherReader.readBlock(i)));
       incrementProgressIfPresent(progress);
     }, blockCount);
   }
@@ -407,7 +407,7 @@ public final class SymmetricCryptoContext {
     byte[] prevCipher = initVector;
     for (long i = 0; i < blockCount; ++i) {
       byte[] msg = msgReader.readBlock(i);
-      byte[] cipher = cryptoSystem.encrypt(Bits.xor(msg, prevCipher));
+      byte[] cipher = encryptor.encrypt(Bits.xor(msg, prevCipher));
       cipherWriter.writeBlock(i, cipher);
       prevCipher = cipher;
       incrementProgressIfPresent(progress);
@@ -419,7 +419,7 @@ public final class SymmetricCryptoContext {
     operateParallel(i -> {
       byte[] prevCipher = i > 0 ? cipherReader.readBlock(i - 1) : initVector;
       byte[] cipher = cipherReader.readBlock(i);
-      byte[] message = Bits.xor(cryptoSystem.decrypt(cipher), prevCipher);
+      byte[] message = Bits.xor(encryptor.decrypt(cipher), prevCipher);
       msgWriter.writeBlock(i, message);
       incrementProgressIfPresent(progress);
     }, blockCount);
@@ -431,7 +431,7 @@ public final class SymmetricCryptoContext {
     byte[] prevMsg = new byte[blockByteSize];
     for (long i = 0; i < blockCount; ++i) {
       byte[] msg = msgReader.readBlock(i);
-      byte[] cipher = cryptoSystem.encrypt(Bits.xor(msg, Bits.xor(prevMsg, prevCipher)));
+      byte[] cipher = encryptor.encrypt(Bits.xor(msg, Bits.xor(prevMsg, prevCipher)));
       cipherWriter.writeBlock(i, cipher);
       prevMsg = msg;
       prevCipher = cipher;
@@ -445,7 +445,7 @@ public final class SymmetricCryptoContext {
     byte[] prevMsg = new byte[blockByteSize];
     for (long i = 0; i < blockCount; ++i) {
       byte[] cipher = cipherReader.readBlock(i);
-      byte[] msg = Bits.xor(cryptoSystem.decrypt(cipher), Bits.xor(prevCipher, prevMsg));
+      byte[] msg = Bits.xor(encryptor.decrypt(cipher), Bits.xor(prevCipher, prevMsg));
       msgWriter.writeBlock(i, msg);
       prevMsg = msg;
       prevCipher = cipher;
@@ -458,7 +458,7 @@ public final class SymmetricCryptoContext {
     byte[] prevCipher = initVector;
     for (long i = 0; i < blockCount; ++i) {
       byte[] msg = msgReader.readBlock(i);
-      byte[] cipher = Bits.xor(msg, cryptoSystem.encrypt(prevCipher));
+      byte[] cipher = Bits.xor(msg, encryptor.encrypt(prevCipher));
       cipherWriter.writeBlock(i, cipher);
       prevCipher = cipher;
       incrementProgressIfPresent(progress);
@@ -470,7 +470,7 @@ public final class SymmetricCryptoContext {
     operateParallel(i -> {
       byte[] prevCipher = i > 0 ? cipherReader.readBlock(i - 1) : initVector;
       byte[] cipher = cipherReader.readBlock(i);
-      byte[] msg = Bits.xor(cipher, cryptoSystem.encrypt(prevCipher));
+      byte[] msg = Bits.xor(cipher, encryptor.encrypt(prevCipher));
       msgWriter.writeBlock(i, msg);
       incrementProgressIfPresent(progress);
     }, blockCount);
@@ -480,7 +480,7 @@ public final class SymmetricCryptoContext {
                             long blockCount, CryptoProgress<?> progress) {
     byte[] tmp = initVector;
     for (long i = 0; i < blockCount; ++i) {
-      tmp = cryptoSystem.encrypt(tmp);
+      tmp = encryptor.encrypt(tmp);
       byte[] msg = msgReader.readBlock(i);
       byte[] cipher = Bits.xor(msg, tmp);
       cipherWriter.writeBlock(i, cipher);
@@ -522,7 +522,7 @@ public final class SymmetricCryptoContext {
         tmp = tmp2;
       }
 
-      byte[] cipher = Bits.xor(msg, cryptoSystem.encrypt(tmp));
+      byte[] cipher = Bits.xor(msg, encryptor.encrypt(tmp));
       cipherWriter.writeBlock(i, cipher);
       incrementProgressIfPresent(progress);
     }, blockCount);

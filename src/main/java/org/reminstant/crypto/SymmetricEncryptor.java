@@ -1,6 +1,6 @@
 package org.reminstant.crypto;
 
-public interface SymmetricCryptoSystem {
+public interface SymmetricEncryptor {
 
   byte[] encrypt(byte[] data);
 
