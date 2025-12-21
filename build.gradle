@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-group = 'org.reminstant'
+group = 'org.reminstant.crypto'
 version = '0.2'
 
 repositories {
